@@ -3,6 +3,7 @@ using FailSafeWeatherMonitor.Models;
 using Spectre.Console;
 
 namespace FailSafeWeatherMonitor.Services;
+
 public static class FileImportService
 {
     private const string DataFile = "weatherdata.csv";
@@ -29,18 +30,33 @@ public static class FileImportService
 
             File.WriteAllLines(LogFile, badLines);
 
-            int savedCount = DatabaseService.SaveNewPoints(validPoints);
+            int savedCount = AnsiConsole.Status()
+                .Spinner(Spinner.Known.Dots)
+                .Start("Saving to the database...", ctx => DatabaseService.SaveNewPoints(validPoints));
+
             int duplicateCount = validPoints.Count - savedCount;
 
-            AnsiConsole.MarkupLine($"[green]{savedCount} rows imported[/], [red]{badLines.Count} rows rejected because of errors[/].");
-            AnsiConsole.MarkupLine($"[yellow]{duplicateCount} duplicates skipped.[/]");
-            AnsiConsole.MarkupLine($"[grey]The rejected rows were written to {LogFile}.[/]");
+            ShowSummary(savedCount, badLines.Count, duplicateCount);
         }
         catch (Exception ex)
         {
             AnsiConsole.MarkupLine("[red]The import failed:[/]");
             AnsiConsole.WriteLine(ex.Message);
         }
+    }
+
+    private static void ShowSummary(int savedCount, int rejectedCount, int duplicateCount)
+    {
+        var panel = new Panel(
+                $"[green]{savedCount}[/] rows imported\n" +
+                $"[red]{rejectedCount}[/] rows rejected because of errors\n" +
+                $"[yellow]{duplicateCount}[/] duplicates skipped\n\n" +
+                $"[grey]The rejected rows were written to {LogFile}.[/]")
+            .Header("[bold]Import summary[/]")
+            .Border(BoxBorder.Rounded)
+            .BorderColor(Color.Blue);
+
+        AnsiConsole.Write(panel);
     }
 
     private static WeatherDataPoint? ParseLine(string line)
@@ -57,6 +73,7 @@ public static class FileImportService
         if (!DateTime.TryParse(parts[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime timestamp))
             return null;
 
+        // NumberStyles.Any reads a comma as a thousands separator, so "3,7" becomes 37
         if (!double.TryParse(parts[2], NumberStyles.Any, CultureInfo.InvariantCulture, out double temperature))
             return null;
 

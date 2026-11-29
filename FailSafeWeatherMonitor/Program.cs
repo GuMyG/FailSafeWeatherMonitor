@@ -1,14 +1,20 @@
-﻿using FailSafeWeatherMonitor.Services;
+﻿using System.Globalization;
+using FailSafeWeatherMonitor.Services;
 using Spectre.Console;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
 while (true)
 {
     AnsiConsole.Clear();
-    AnsiConsole.Write(new Rule("[bold blue]FailSafe WeatherMonitor[/]"));
+    AnsiConsole.Write(new FigletText("FailSafe").Color(Color.Blue));
+    AnsiConsole.Write(new Rule("[bold blue]WeatherMonitor[/]").LeftJustified());
+    AnsiConsole.WriteLine();
 
     string choice = AnsiConsole.Prompt(
         new SelectionPrompt<string>()
-            .Title("Choose an option:")
+            .Title("[bold]What do you want to do?[/]")
+            .HighlightStyle(new Style(Color.Blue))
             .AddChoices(
                 "Import historical data from file",
                 "Fetch live data from API",
@@ -17,6 +23,10 @@ while (true)
 
     if (choice == "Exit")
         break;
+
+    AnsiConsole.Clear();
+    AnsiConsole.Write(new Rule($"[bold blue]{choice}[/]").LeftJustified());
+    AnsiConsole.WriteLine();
 
     switch (choice)
     {
@@ -34,3 +44,6 @@ while (true)
     AnsiConsole.MarkupLine("\n[grey]Press any key to go back to the menu...[/]");
     Console.ReadKey(true);
 }
+
+AnsiConsole.Clear();
+AnsiConsole.MarkupLine("[bold blue]Goodbye![/]");

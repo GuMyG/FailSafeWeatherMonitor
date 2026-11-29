@@ -18,7 +18,11 @@ public static class ApiService
         {
             using var http = new HttpClient();
 
-            OpenMeteoResponse? response = http.GetFromJsonAsync<OpenMeteoResponse>(ApiUrl).Result;
+            // .Result waits for the API answer, so the code can stay synchronous
+            OpenMeteoResponse? response = AnsiConsole.Status()
+                .Spinner(Spinner.Known.Dots)
+                .Start("Fetching live data from Open-Meteo...", ctx =>
+                    http.GetFromJsonAsync<OpenMeteoResponse>(ApiUrl).Result);
 
             if (response is null)
             {
@@ -26,6 +30,7 @@ public static class ApiService
                 return;
             }
 
+            // The API gives one value per hour in UTC time
             string currentHour = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:00", CultureInfo.InvariantCulture);
             int index = response.Hourly.Time.IndexOf(currentHour);
 

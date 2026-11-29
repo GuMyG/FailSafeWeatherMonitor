@@ -21,19 +21,30 @@ public static class StatisticsService
 
             string selected = AnsiConsole.Prompt(
                 new SelectionPrompt<string>()
-                    .Title("Choose a station:")
+                    .Title("[bold]Choose a station to see its measurements:[/]")
+                    .HighlightStyle(new Style(Color.Blue))
+                    .UseConverter(DisplayName)
                     .AddChoices(stations));
 
             List<WeatherDataPoint> measurements = DatabaseService.GetMeasurements(selected);
 
-            ShowMeasurements(selected, measurements);
-            ShowTemperatureStats(selected, measurements);
+            AnsiConsole.Clear();
+            AnsiConsole.Write(new Rule($"[bold blue]{DisplayName(selected)}[/]").LeftJustified());
+            AnsiConsole.WriteLine();
+
+            ShowMeasurements(measurements);
+            ShowTemperatureStats(measurements);
         }
         catch (Exception ex)
         {
             AnsiConsole.MarkupLine("[red]Could not show statistics:[/]");
             AnsiConsole.WriteLine(ex.Message);
         }
+    }
+
+    private static string DisplayName(string station)
+    {
+        return station.Replace("_", " ");
     }
 
     private static void ShowStations(List<string> stations)
@@ -46,28 +57,33 @@ public static class StatisticsService
 
         foreach (string station in stations)
         {
-            table.AddRow(station);
+            table.AddRow(DisplayName(station));
         }
 
         AnsiConsole.Write(table);
     }
 
-    private static void ShowMeasurements(string station, List<WeatherDataPoint> measurements)
+    private static void ShowMeasurements(List<WeatherDataPoint> measurements)
     {
         var table = new Table()
             .Border(TableBorder.Rounded)
-            .Title($"[bold]Measurements for {station}[/]");
+            .Title("[bold]Measurements[/]");
 
         table.AddColumn("[blue]Timestamp[/]");
-        table.AddColumn("[blue]Temperature (°C)[/]");
-        table.AddColumn("[blue]Humidity (%)[/]");
+        table.AddColumn(new TableColumn("[blue]Temperature (°C)[/]").RightAligned());
+        table.AddColumn(new TableColumn("[blue]Humidity (%)[/]").RightAligned());
         table.AddColumn("[blue]Source[/]");
 
         foreach (WeatherDataPoint m in measurements)
         {
+            string temperature = m.Temperature.ToString("0.0");
+
+            if (m.Temperature < 0)
+                temperature = $"[aqua]{temperature}[/]";
+
             table.AddRow(
                 m.Timestamp.ToString("yyyy-MM-dd HH:mm"),
-                m.Temperature.ToString("0.0"),
+                temperature,
                 m.Humidity.ToString("0.0"),
                 m.DataSource);
         }
@@ -75,17 +91,19 @@ public static class StatisticsService
         AnsiConsole.Write(table);
     }
 
-    private static void ShowTemperatureStats(string station, List<WeatherDataPoint> measurements)
+    private static void ShowTemperatureStats(List<WeatherDataPoint> measurements)
     {
         var table = new Table()
             .Border(TableBorder.Rounded)
-            .Title($"[bold]Temperature for {station}[/]");
+            .Title("[bold]Temperature statistics[/]");
 
-        table.AddColumn("[red]Highest (°C)[/]");
-        table.AddColumn("[aqua]Lowest (°C)[/]");
-        table.AddColumn("[green]Average (°C)[/]");
+        table.AddColumn(new TableColumn("[blue]Measurements[/]").RightAligned());
+        table.AddColumn(new TableColumn("[red]Highest (°C)[/]").RightAligned());
+        table.AddColumn(new TableColumn("[aqua]Lowest (°C)[/]").RightAligned());
+        table.AddColumn(new TableColumn("[green]Average (°C)[/]").RightAligned());
 
         table.AddRow(
+            measurements.Count.ToString(),
             measurements.Max(m => m.Temperature).ToString("0.0"),
             measurements.Min(m => m.Temperature).ToString("0.0"),
             measurements.Average(m => m.Temperature).ToString("0.0"));
