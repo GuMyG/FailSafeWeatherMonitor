@@ -27,7 +27,7 @@ while (true)
             ApiService.FetchLiveData();
             break;
         case "Show weather statistics":
-            AnsiConsole.MarkupLine("[yellow]Coming soon...[/]");
+            StatisticsService.ShowStatistics();
             break;
     }
 
