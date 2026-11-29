@@ -11,7 +11,7 @@ Konsolapp i C# som samlar in väderdata till en SQL Server-databas med Entity Fr
 
 ## Funktioner
 
-- **Importera från fil** – läser `weatherdata.csv`, sparar giltiga rader och skriver felaktiga rader till `bad_data.log`. Loggfilen skapas i bin/Debug/net10.0.
+- **Importera från fil** – läser `weatherdata.csv`, sparar giltiga rader och skriver felaktiga rader till `bad_data.log`. Loggfilen skapas i `bin/Debug/net10.0`.
 - **Hämta live-data** – hämtar aktuell temperatur och luftfuktighet i Göteborg från Open-Meteo.
 - **Visa statistik** – visar stationer, mätningar och högsta, lägsta och genomsnittlig temperatur.
 
